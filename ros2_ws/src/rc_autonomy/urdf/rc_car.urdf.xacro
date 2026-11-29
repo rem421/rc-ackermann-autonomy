@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rc_ackermann_car">
+
+  <!-- Measured physical geometry of the 1:10 3D-printed Ackermann RC chassis -->
+  <xacro:property name="wheelbase" value="0.26"/>
+  <xacro:property name="track_width" value="0.19"/>
+  <xacro:property name="wheel_radius" value="0.0325"/>
+  <xacro:property name="wheel_width" value="0.026"/>
+  <xacro:property name="chassis_length" value="0.34"/>
+  <xacro:property name="chassis_width" value="0.16"/>
+  <xacro:property name="chassis_height" value="0.06"/>
+
+  <!-- Sensor mounting offsets relative to base_link (rear-axle center at wheel height).
+       Update these values with ruler measurements after final mechanical mounting. -->
+  <xacro:property name="lidar_x" value="0.13"/>
+  <xacro:property name="lidar_y" value="0.0"/>
+  <xacro:property name="lidar_z" value="0.14"/>
+  <xacro:property name="lidar_yaw" value="0.0"/>
+
+  <xacro:property name="imu_x" value="0.10"/>
+  <xacro:property name="imu_y" value="0.0"/>
+  <xacro:property name="imu_z" value="0.08"/>
+  <xacro:property name="imu_yaw" value="0.0"/>
+
+  <material name="chassis_dark">
+    <color rgba="0.18 0.18 0.22 1.0"/>
+  </material>
+  <material name="wheel_rubber">
+    <color rgba="0.08 0.08 0.08 1.0"/>
+  </material>
+  <material name="sensor_accent">
+    <color rgba="0.45 0.25 0.85 1.0"/>
+  </material>
+  <material name="imu_blue">
+    <color rgba="0.15 0.45 0.90 1.0"/>
+  </material>
+
+  <!-- Ground projection of base_link -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_to_base_link" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- base_link origin is centered on the rear axle (standard for Ackermann kinematics) -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="${wheelbase / 2.0} 0 ${chassis_height / 2.0}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="chassis_dark"/>
+    </visual>
+  </link>
+
+  <!-- 2D LiDAR D300 / LD19 -->
+  <link name="ldlidar_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.027" length="0.035"/>
+      </geometry>
+      <material name="sensor_accent"/>
+    </visual>
+  </link>
+
+  <joint name="base_to_ldlidar" type="fixed">
+    <parent link="base_link"/>
+    <child link="ldlidar_link"/>
+    <origin xyz="${lidar_x} ${lidar_y} ${lidar_z}" rpy="0 0 ${lidar_yaw}"/>
+  </joint>
+
+  <!-- Adafruit BNO085 9-DOF IMU -->
+  <link name="imu_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.020 0.005"/>
+      </geometry>
+      <material name="imu_blue"/>
+    </visual>
+  </link>
+
+  <joint name="base_to_imu" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="${imu_x} ${imu_y} ${imu_z}" rpy="0 0 ${imu_yaw}"/>
+  </joint>
+
+  <!-- Visual wheel macro -->
+  <xacro:macro name="wheel" params="name x y">
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_rubber"/>
+      </visual>
+    </link>
+    <joint name="base_to_${name}" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${x} ${y} 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:wheel name="rear_left_wheel"  x="0.0"          y="${track_width / 2.0}"/>
+  <xacro:wheel name="rear_right_wheel" x="0.0"          y="${-track_width / 2.0}"/>
+  <xacro:wheel name="front_left_wheel" x="${wheelbase}" y="${track_width / 2.0}"/>
+  <xacro:wheel name="front_right_wheel" x="${wheelbase}" y="${-track_width / 2.0}"/>
+
+</robot>

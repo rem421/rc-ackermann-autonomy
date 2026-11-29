@@ -1,0 +1,11 @@
+# Persistent udev rule for Arduino Pro Mini USB-UART adapter (CH340 / FTDI).
+# Prevents port swapping with the LDROBOT LiDAR CP210x adapter (/dev/ldlidar).
+# Install on RPi5:
+#   sudo cp 99-arduino-rc.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# WCH CH340/CH341 USB-UART adapter
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="arduino_rc", MODE="0666"
+
+# FTDI FT232R USB-UART adapter
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="arduino_rc", MODE="0666"
